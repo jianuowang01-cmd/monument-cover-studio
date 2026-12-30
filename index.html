@@ -38,9 +38,9 @@
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #F4F4F5;
       --muted: #9CA3AF;
-      --orange: #E55420;
-      --orange-hover: #F0622D;
-      --orange-accent: #FF8630;
+      --orange: #E5381E;
+      --orange-hover: #F2492F;
+      --orange-accent: #F5553B;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
@@ -76,8 +76,8 @@
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      background: rgba(229, 84, 32, 0.15);
-      border: 1px solid rgba(229, 84, 32, 0.32);
+      background: rgba(229, 56, 30, 0.15);
+      border: 1px solid rgba(229, 56, 30, 0.32);
       color: var(--orange-accent);
       display: flex;
       align-items: center;
@@ -111,7 +111,7 @@
       color: #FFFFFF;
       padding: 9px 16px;
       font-size: 13px;
-      box-shadow: 0 8px 24px rgba(229, 84, 32, 0.25);
+      box-shadow: 0 8px 24px rgba(229, 56, 30, 0.25);
     }
     .btn-primary:hover { background: var(--orange-hover); }
     .btn-primary-lg {
@@ -163,7 +163,7 @@
     .tab-btn.active {
       background: var(--orange);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(229, 84, 32, 0.3);
+      box-shadow: 0 4px 12px rgba(229, 56, 30, 0.3);
     }
 
     .workspace {
@@ -244,7 +244,7 @@
     }
     .text-input:focus, .text-area:focus, .prefix-wrap:focus-within {
       border-color: var(--orange-accent);
-      box-shadow: 0 0 0 3px rgba(255, 134, 48, 0.16);
+      box-shadow: 0 0 0 3px rgba(229, 56, 30, 0.22);
     }
     .prefix-wrap {
       display: flex;
@@ -294,7 +294,7 @@
     }
     .dropzone:hover, .dropzone.drop-active {
       border-color: var(--orange-accent);
-      background: rgba(229, 84, 32, 0.10);
+      background: rgba(229, 56, 30, 0.10);
     }
     .drop-icon {
       width: 38px;
@@ -368,7 +368,7 @@
       background: var(--orange-accent);
       cursor: pointer;
       border: 2px solid var(--bg);
-      box-shadow: 0 0 0 2px rgba(255, 134, 48, 0.25);
+      box-shadow: 0 0 0 2px rgba(229, 56, 30, 0.28);
     }
     input[type="range"]::-moz-range-thumb {
       width: 15px;
@@ -526,8 +526,8 @@
       font-size: 12px;
       line-height: 1.45;
       color: #D4D4D8;
-      background: rgba(255, 134, 48, 0.12);
-      border: 1px solid rgba(255, 134, 48, 0.28);
+      background: rgba(229, 56, 30, 0.12);
+      border: 1px solid rgba(229, 56, 30, 0.30);
       border-radius: 10px;
       padding: 9px 11px;
       text-align: center;
@@ -969,7 +969,7 @@ RIBEYE STEAK</textarea>
           drawLogoCentered(y, logoW);
           y += logoH + gapLogoEb;
 
-          drawTrackedCenteredText('BBQ ACROSS AMERICA', `700 ${ebSize}px "Montserrat", Arial, sans-serif`, y, '#FF8030', 5, 0.58);
+          drawTrackedCenteredText('BBQ ACROSS AMERICA', `700 ${ebSize}px "Montserrat", Arial, sans-serif`, y, '#E5381E', 5, 0.65);
           y += ebSize + gapEbHero;
 
           drawTrackedCenteredText(regionText, `700 ${heroSize}px "Merriweather", Georgia, serif`, y, '#FFFFFF', 4, 0.56);
@@ -1005,7 +1005,7 @@ RIBEYE STEAK</textarea>
           const totalH = ebSize + gapEbTitle + titleBlockH + (creditText ? gapTitleCredit + creditSize : 0) + gapCreditLogo + logoH;
           let y = Math.round((H - totalH) * 0.50);
 
-          drawTrackedCenteredText('GRILL GUIDES', `700 ${ebSize}px "Montserrat", Arial, sans-serif`, y, '#FF8630', 6, 0.62);
+          drawTrackedCenteredText('GRILL GUIDES', `700 ${ebSize}px "Montserrat", Arial, sans-serif`, y, '#E5381E', 6, 0.68);
           y += ebSize + gapEbTitle;
 
           for (let i = 0; i < lines.length; i++) {
