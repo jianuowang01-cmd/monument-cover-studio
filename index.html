@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monument Grills — Cover Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -34,6 +31,7 @@
       z-index: 30;
       border-bottom: 1px solid var(--border);
       background: rgba(13, 14, 17, 0.92);
+      -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
     }
     .topbar-inner {
@@ -79,6 +77,8 @@
       font-family: inherit;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: background 0.15s ease, transform 0.1s ease, color 0.15s ease;
     }
     .btn:active { transform: scale(0.985); }
@@ -131,6 +131,8 @@
       padding: 9px 18px;
       border-radius: 9px;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: all 0.15s ease;
     }
     .tab-btn:hover { color: #FFFFFF; }
@@ -181,6 +183,17 @@
       gap: 14px;
     }
     .hidden { display: none !important; }
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     label.field-label {
       display: block;
@@ -251,6 +264,8 @@
       padding: 20px 14px;
       text-align: center;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .dropzone:hover, .dropzone.drop-active {
@@ -361,6 +376,8 @@
       gap: 7px;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       color: var(--muted);
     }
     .safe-toggle:hover { color: #FFFFFF; }
@@ -443,6 +460,99 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    .export-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.82);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .export-sheet {
+      width: 100%;
+      max-width: 380px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .export-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .export-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .export-tip {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #D4D4D8;
+      background: rgba(255, 134, 48, 0.12);
+      border: 1px solid rgba(255, 134, 48, 0.28);
+      border-radius: 10px;
+      padding: 9px 11px;
+      text-align: center;
+    }
+    .export-preview-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #0D0E11;
+      border-radius: 12px;
+      padding: 8px;
+      border: 1px solid var(--border);
+    }
+    .export-preview-img {
+      display: block;
+      max-height: 52vh;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+    .export-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      font-size: 14px;
+      border-radius: 12px;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 10px 14px; gap: 8px; }
+      .brand-title { font-size: 13px; }
+      .btn-primary { padding: 8px 12px; font-size: 12px; }
+      .btn-primary-lg { padding: 14px 18px; font-size: 15px; }
+      .container { padding: 16px 14px 36px; }
+      .tabs { display: flex; width: 100%; margin-bottom: 16px; }
+      .tab-btn { flex: 1; justify-content: center; padding: 10px 12px; }
+      .text-input, .text-area, .prefix-input { font-size: 16px; }
+      .canvas-stage { max-width: 310px; }
+    }
   </style>
 </head>
 <body>
@@ -513,14 +623,14 @@ RIBEYE STEAK</textarea>
             <button id="resetImageBtn" type="button" class="btn btn-ghost">Reset</button>
           </div>
 
-          <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Upload Photo">
-            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          <input id="fileInput" type="file" accept="image/*" class="file-input-hidden" />
+          <label id="dropZone" for="fileInput" class="dropzone" tabindex="0" aria-label="Upload Photo">
             <div class="drop-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
             </div>
             <span class="drop-title">Upload Photo</span>
             <span id="imageMeta" class="drop-meta">JPG · PNG · WebP</span>
-          </div>
+          </label>
 
           <div class="sliders">
             <div class="slider-row">
@@ -564,6 +674,23 @@ RIBEYE STEAK</textarea>
       </section>
     </div>
   </main>
+
+  <div id="exportModal" class="export-modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-sheet">
+      <div class="export-head">
+        <span id="exportModalTitle" class="export-title">Save Cover PNG (1080×1920)</span>
+        <button id="exportCloseBtn" type="button" class="btn btn-ghost" aria-label="Close">✕ Close</button>
+      </div>
+      <div class="export-tip">长按下方图片即可保存到手机相册<br />Long-press the image below to save to Photos</div>
+      <div class="export-preview-wrap">
+        <img id="exportPreviewImg" class="export-preview-img" alt="Generated Monument Grills cover preview" />
+      </div>
+      <div class="export-actions">
+        <button id="exportShareBtn" type="button" class="btn btn-primary btn-primary-lg hidden">Share / Save to Photos</button>
+        <a id="exportDirectLink" class="btn btn-secondary" download="monument_cover_1080x1920.png">Download PNG File</a>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -643,8 +770,16 @@ RIBEYE STEAK</textarea>
       const safeZoneOverlay = document.getElementById('safeZoneOverlay');
       const mainDownloadBtn = document.getElementById('mainDownloadBtn');
       const headerDownloadBtn = document.getElementById('headerDownloadBtn');
+      const exportModal = document.getElementById('exportModal');
+      const exportCloseBtn = document.getElementById('exportCloseBtn');
+      const exportPreviewImg = document.getElementById('exportPreviewImg');
+      const exportShareBtn = document.getElementById('exportShareBtn');
+      const exportDirectLink = document.getElementById('exportDirectLink');
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
+      let lastExportBlob = null;
+      let lastExportFilename = 'monument_cover_1080x1920.png';
+      let lastExportBlobUrl = null;
 
       function showToast(msg) {
         toastText.textContent = msg;
@@ -784,16 +919,9 @@ RIBEYE STEAK</textarea>
         }
       }
 
-      async function renderCover() {
+      function renderCoverWithBg(bgImg) {
         const mode = state.activeTab;
         const cfg = state[mode];
-
-        let bgImg = null;
-        try {
-          bgImg = await loadImage(cfg.imgSrc);
-        } catch (_) {
-          bgImg = null;
-        }
 
         drawCoverBackground(bgImg, cfg);
 
@@ -873,6 +1001,25 @@ RIBEYE STEAK</textarea>
         }
       }
 
+      async function renderCover() {
+        const mode = state.activeTab;
+        const cfg = state[mode];
+
+        if (imageCache.has(cfg.imgSrc)) {
+          renderCoverWithBg(imageCache.get(cfg.imgSrc));
+          return;
+        }
+
+        let bgImg = null;
+        try {
+          bgImg = await loadImage(cfg.imgSrc);
+        } catch (_) {
+          bgImg = null;
+        }
+
+        renderCoverWithBg(bgImg);
+      }
+
       function syncControls() {
         const mode = state.activeTab;
         const cfg = state[mode];
@@ -903,27 +1050,38 @@ RIBEYE STEAK</textarea>
       }
 
       function handleImageFile(file) {
-        if (!file || !ALLOWED_TYPES.has(file.type)) {
-          showToast('Unsupported format. Use JPG, PNG, or WebP.');
+        if (!file) return;
+        const isImageType = (file.type && (ALLOWED_TYPES.has(file.type) || file.type.startsWith('image/')))
+          || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+        if (!isImageType && file.type) {
+          showToast('Unsupported format. Use an image file.');
           return;
         }
         if (file.size > MAX_FILE_BYTES) {
           showToast('File too large (max 25 MB).');
           return;
         }
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          const dataUrl = ev.target.result;
+        const applyLoadedUrl = async (srcUrl) => {
           try {
-            const img = await loadImage(dataUrl);
+            const img = await loadImage(srcUrl);
             const cfg = state[state.activeTab];
-            cfg.imgSrc = dataUrl;
-            cfg.imgLabel = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+            cfg.imgSrc = srcUrl;
+            cfg.imgLabel = `${file.name || 'Photo'} (${img.naturalWidth}×${img.naturalHeight})`;
             cfg.zoom = 100;
             cfg.panX = 0;
             cfg.panY = 0;
             syncControls();
             renderCover();
+            showToast('Photo loaded');
+          } catch (_) {
+            showToast('Failed to read image. Try JPG or PNG.');
+          }
+        };
+        const reader = new FileReader();
+        reader.onload = (ev) => applyLoadedUrl(ev.target.result);
+        reader.onerror = () => {
+          try {
+            applyLoadedUrl(URL.createObjectURL(file));
           } catch (_) {
             showToast('Failed to read image.');
           }
@@ -939,36 +1097,108 @@ RIBEYE STEAK</textarea>
           .slice(0, 36) || 'cover';
       }
 
+      function isMobileBrowser() {
+        const ua = navigator.userAgent || '';
+        const isInApp = /MicroMessenger|WeChat|QQ\/|DingTalk|Lark|Feishu|Alipay|Line\/|FBAN|FBAV|Instagram/i.test(ua);
+        return isInApp || /iPhone|iPad|iPod|Android|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1366);
+      }
+
+      function closeExportModal() {
+        exportModal.classList.add('hidden');
+      }
+
+      function updateExportBlob(blob, filename) {
+        if (!blob) return;
+        lastExportBlob = blob;
+        if (lastExportBlobUrl) {
+          URL.revokeObjectURL(lastExportBlobUrl);
+          lastExportBlobUrl = null;
+        }
+        lastExportBlobUrl = URL.createObjectURL(blob);
+        exportDirectLink.href = lastExportBlobUrl;
+        exportDirectLink.download = filename;
+
+        let canShareFile = false;
+        try {
+          if (navigator.share && navigator.canShare) {
+            const testFile = new File([blob], filename, { type: 'image/png' });
+            canShareFile = navigator.canShare({ files: [testFile] });
+          }
+        } catch (_) {
+          canShareFile = false;
+        }
+        exportShareBtn.classList.toggle('hidden', !canShareFile);
+      }
+
+      function openExportModal(dataUrl, blob, filename) {
+        lastExportBlob = null;
+        lastExportFilename = filename;
+        exportPreviewImg.src = dataUrl;
+        exportDirectLink.href = dataUrl;
+        exportDirectLink.download = filename;
+        exportShareBtn.classList.add('hidden');
+        exportModal.classList.remove('hidden');
+        if (blob) {
+          updateExportBlob(blob, filename);
+        }
+      }
+
+      function triggerDesktopDownload(url, filename, shouldRevoke) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (shouldRevoke) {
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+        showToast(`Saved ${filename}`);
+      }
+
       async function downloadPNG() {
-        await renderCover();
         const mode = state.activeTab;
         const cfg = state[mode];
+        if (imageCache.has(cfg.imgSrc)) {
+          renderCoverWithBg(imageCache.get(cfg.imgSrc));
+        } else {
+          await renderCover();
+        }
+
         const slug = mode === 'regional'
           ? `monument_regional_${sanitizeFilename(cfg.region)}`
           : `monument_howto_${sanitizeFilename(cfg.title.replace(/\n/g, ' '))}`;
         const filename = `${slug}_1080x1920.png`;
 
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            const a = document.createElement('a');
-            a.href = canvas.toDataURL('image/png');
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast(`Saved ${filename}`);
+        if (isMobileBrowser()) {
+          let dataUrl = '';
+          try {
+            dataUrl = canvas.toDataURL('image/png');
+          } catch (_) {
+            showToast('Export failed.');
             return;
           }
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          showToast(`Saved ${filename}`);
-        }, 'image/png');
+          openExportModal(dataUrl, null, filename);
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              updateExportBlob(blob, filename);
+            }, 'image/png');
+          }
+          return;
+        }
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              triggerDesktopDownload(canvas.toDataURL('image/png'), filename, false);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerDesktopDownload(url, filename, true);
+          }, 'image/png');
+        } else {
+          triggerDesktopDownload(canvas.toDataURL('image/png'), filename, false);
+        }
       }
 
       tabRegional.addEventListener('click', () => {
@@ -1100,11 +1330,32 @@ RIBEYE STEAK</textarea>
         renderCover();
       });
 
-      dropZone.addEventListener('click', () => fileInput.click());
       dropZone.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           fileInput.click();
+        }
+      });
+
+      exportCloseBtn.addEventListener('click', closeExportModal);
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) closeExportModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !exportModal.classList.contains('hidden')) {
+          closeExportModal();
+        }
+      });
+      exportShareBtn.addEventListener('click', async () => {
+        if (!lastExportBlob || !navigator.share) return;
+        try {
+          const file = new File([lastExportBlob], lastExportFilename, { type: 'image/png' });
+          await navigator.share({ files: [file], title: 'Monument Grills Cover' });
+          showToast('Shared / Saved');
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showToast('Long-press the image to save.');
+          }
         }
       });
 
@@ -1136,6 +1387,20 @@ RIBEYE STEAK</textarea>
       mainDownloadBtn.addEventListener('click', downloadPNG);
       headerDownloadBtn.addEventListener('click', downloadPNG);
 
+      function loadWebFontsAsync() {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&family=Montserrat:wght@400;600;700&display=swap';
+        link.onload = () => {
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => renderCover()).catch(() => {});
+          } else {
+            renderCover();
+          }
+        };
+        document.head.appendChild(link);
+      }
+
       async function init() {
         syncControls();
         try {
@@ -1144,10 +1409,7 @@ RIBEYE STEAK</textarea>
           logoImg = null;
         }
         await renderCover();
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-          await renderCover();
-        }
+        loadWebFontsAsync();
       }
 
       init();
