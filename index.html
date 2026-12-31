@@ -617,18 +617,18 @@
           <div id="regionalFields" class="field-stack">
             <div>
               <label for="inputRegion" class="field-label">Region</label>
-              <input id="inputRegion" type="text" value="TEXAS" maxlength="28" placeholder="TEXAS" class="text-input" />
+              <input id="inputRegion" type="text" value="TEXAS" maxlength="48" placeholder="TEXAS" class="text-input" />
             </div>
             <div>
               <label for="inputDish" class="field-label">Dish</label>
-              <input id="inputDish" type="text" value="Smoked BBQ Ribs" maxlength="48" placeholder="Smoked BBQ Ribs" class="text-input" />
+              <input id="inputDish" type="text" value="Smoked BBQ Ribs" maxlength="64" placeholder="Smoked BBQ Ribs" class="text-input" />
             </div>
           </div>
 
           <div id="howtoFields" class="field-stack hidden">
             <div>
               <label for="inputHowtoTitle" class="field-label">Headline</label>
-              <textarea id="inputHowtoTitle" rows="2" maxlength="60" placeholder="HOW TO SEAR&#10;RIBEYE STEAK" class="text-area">HOW TO SEAR
+              <textarea id="inputHowtoTitle" rows="2" maxlength="80" placeholder="HOW TO SEAR&#10;RIBEYE STEAK" class="text-area">HOW TO SEAR
 RIBEYE STEAK</textarea>
             </div>
             <div>
@@ -874,6 +874,125 @@ RIBEYE STEAK</textarea>
         return minSize;
       }
 
+      const MAX_TEXT_W = 900;
+
+      function breakLongToken(token, fontStr, maxWidth, tracking) {
+        const parts = [];
+        let cur = '';
+        for (const ch of Array.from(token)) {
+          const next = cur + ch;
+          if (cur && measureTrackedWidth(next, fontStr, tracking) > maxWidth) {
+            parts.push(cur);
+            cur = ch;
+          } else {
+            cur = next;
+          }
+        }
+        if (cur) parts.push(cur);
+        return parts;
+      }
+
+      function greedyWrapParagraph(para, fontStr, maxWidth, tracking) {
+        const words = para.split(/\s+/).filter(Boolean);
+        if (!words.length) return [];
+        const lines = [];
+        let current = '';
+
+        for (const word of words) {
+          const candidate = current ? `${current} ${word}` : word;
+          if (measureTrackedWidth(candidate, fontStr, tracking) <= maxWidth) {
+            current = candidate;
+            continue;
+          }
+          if (current) {
+            lines.push(current);
+            current = '';
+          }
+          if (measureTrackedWidth(word, fontStr, tracking) <= maxWidth) {
+            current = word;
+          } else {
+            const broken = breakLongToken(word, fontStr, maxWidth, tracking);
+            for (let i = 0; i < broken.length - 1; i++) lines.push(broken[i]);
+            current = broken[broken.length - 1] || '';
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function balancedWrapParagraph(para, fontStr, maxWidth, tracking) {
+        const greedy = greedyWrapParagraph(para, fontStr, maxWidth, tracking);
+        if (greedy.length <= 1) return greedy;
+        const targetCount = greedy.length;
+        const totalWidth = measureTrackedWidth(para, fontStr, tracking);
+        const idealW = Math.min(maxWidth, Math.max((totalWidth / targetCount) * 1.12, maxWidth * 0.62));
+        const balanced = greedyWrapParagraph(para, fontStr, idealW, tracking);
+        if (balanced.length === targetCount) {
+          const allFit = balanced.every((ln) => measureTrackedWidth(ln, fontStr, tracking) <= maxWidth);
+          if (allFit) return balanced;
+        }
+        return greedy;
+      }
+
+      function wrapTextToBox(rawText, family, weight, tracking, opts) {
+        const {
+          maxSize,
+          twoLineMaxSize,
+          minTwoLineSize,
+          hardFloorSize,
+          maxWidth,
+          maxHeight,
+          fallbackMaxHeight,
+          maxLines,
+          fallbackMaxLines,
+          lineGapRatio,
+          fallback
+        } = opts;
+        const rawParas = (rawText || '')
+          .split('\n')
+          .map((l) => l.trim().replace(/\s+/g, ' '))
+          .filter(Boolean);
+        const fallbackParas = (fallback || '')
+          .split('\n')
+          .map((l) => l.trim().replace(/\s+/g, ' '))
+          .filter(Boolean);
+        const baseParas = rawParas.length ? rawParas : fallbackParas;
+        const twoLineParas = baseParas.length > maxLines ? [baseParas.join(' ')] : baseParas;
+        const fallbackParasSafe = baseParas.length > (fallbackMaxLines || maxLines) ? [baseParas.join(' ')] : baseParas;
+
+        function layoutAtSize(size, paras) {
+          const fontStr = `${weight} ${size}px ${family}`;
+          const lines = [];
+          for (const p of paras) {
+            lines.push(...balancedWrapParagraph(p, fontStr, maxWidth, tracking));
+          }
+          const lineGap = Math.round(size * lineGapRatio);
+          const blockH = lines.length * size + Math.max(0, lines.length - 1) * lineGap;
+          const widest = lines.length ? Math.max(...lines.map((ln) => measureTrackedWidth(ln, fontStr, tracking))) : 0;
+          return { size, fontStr, lines, lineGap, blockH, widest };
+        }
+
+        const preferFloor = minTwoLineSize || hardFloorSize;
+        for (let size = maxSize; size >= preferFloor; size -= 2) {
+          const res = layoutAtSize(size, twoLineParas);
+          if (res.lines.length >= 2 && twoLineMaxSize && size > twoLineMaxSize) continue;
+          if (res.lines.length <= maxLines && res.widest <= maxWidth && res.blockH <= maxHeight) {
+            return res;
+          }
+        }
+
+        const allowedLines = fallbackMaxLines || maxLines;
+        const allowedHeight = fallbackMaxHeight || maxHeight;
+        for (let size = preferFloor; size >= hardFloorSize; size -= 2) {
+          const res = layoutAtSize(size, fallbackParasSafe);
+          if (res.lines.length <= allowedLines && res.widest <= maxWidth && res.blockH <= allowedHeight) {
+            return res;
+          }
+        }
+
+        return layoutAtSize(hardFloorSize, fallbackParasSafe);
+      }
+
       function drawLogoCentered(y, targetW) {
         if (!logoImg || !logoImg.naturalWidth) return 0;
         const targetH = Math.round(logoImg.naturalHeight * (targetW / logoImg.naturalWidth));
@@ -956,14 +1075,38 @@ RIBEYE STEAK</textarea>
           const logoW = 300;
           const logoH = logoImg ? Math.round(logoImg.naturalHeight * (logoW / logoImg.naturalWidth)) : 110;
           const ebSize = 40;
-          const heroSize = fitFontSize([regionText], '"Merriweather", Georgia, serif', '700', 132, 68, 940, 4);
-          const subSize = fitFontSize([dishText || ' '], '"Montserrat", Arial, sans-serif', '400', 36, 24, 940, 1);
+          const heroLayout = wrapTextToBox(regionText, '"Merriweather", Georgia, serif', '700', 4, {
+            maxSize: 132,
+            twoLineMaxSize: 108,
+            minTwoLineSize: 56,
+            hardFloorSize: 32,
+            maxWidth: MAX_TEXT_W,
+            maxHeight: 280,
+            fallbackMaxHeight: 330,
+            maxLines: 2,
+            fallbackMaxLines: 3,
+            lineGapRatio: 0.22,
+            fallback: 'TEXAS'
+          });
+          const subLayout = dishText ? wrapTextToBox(dishText, '"Montserrat", Arial, sans-serif', '400', 1, {
+            maxSize: 36,
+            twoLineMaxSize: 32,
+            minTwoLineSize: 22,
+            hardFloorSize: 20,
+            maxWidth: MAX_TEXT_W,
+            maxHeight: 92,
+            fallbackMaxHeight: 92,
+            maxLines: 2,
+            fallbackMaxLines: 2,
+            lineGapRatio: 0.30,
+            fallback: ''
+          }) : null;
 
           const gapLogoEb = 96;
           const gapEbHero = 26;
           const gapHeroSub = 44;
 
-          const totalH = logoH + gapLogoEb + ebSize + gapEbHero + heroSize + (dishText ? gapHeroSub + subSize : 0);
+          const totalH = logoH + gapLogoEb + ebSize + gapEbHero + heroLayout.blockH + (subLayout ? gapHeroSub + subLayout.blockH : 0);
           let y = Math.round((H - totalH) * 0.50);
 
           drawLogoCentered(y, logoW);
@@ -972,27 +1115,37 @@ RIBEYE STEAK</textarea>
           drawTrackedCenteredText('BBQ ACROSS AMERICA', `700 ${ebSize}px "Montserrat", Arial, sans-serif`, y, '#E5381E', 5, 0.65);
           y += ebSize + gapEbHero;
 
-          drawTrackedCenteredText(regionText, `700 ${heroSize}px "Merriweather", Georgia, serif`, y, '#FFFFFF', 4, 0.56);
-          y += heroSize + gapHeroSub;
+          for (let i = 0; i < heroLayout.lines.length; i++) {
+            drawTrackedCenteredText(heroLayout.lines[i], heroLayout.fontStr, y, '#FFFFFF', 4, 0.56);
+            y += heroLayout.size + (i < heroLayout.lines.length - 1 ? heroLayout.lineGap : 0);
+          }
 
-          if (dishText) {
-            drawTrackedCenteredText(dishText, `400 ${subSize}px "Montserrat", Arial, sans-serif`, y, 'rgba(255, 247, 235, 0.96)', 1, 0.52);
+          if (subLayout) {
+            y += gapHeroSub;
+            for (let i = 0; i < subLayout.lines.length; i++) {
+              drawTrackedCenteredText(subLayout.lines[i], subLayout.fontStr, y, 'rgba(255, 247, 235, 0.96)', 1, 0.52);
+              y += subLayout.size + (i < subLayout.lines.length - 1 ? subLayout.lineGap : 0);
+            }
           }
         } else {
-          const rawLines = (cfg.title || 'HOW TO SEAR\nRIBEYE STEAK')
-            .split('\n')
-            .map((l) => l.trim().toUpperCase())
-            .filter(Boolean);
-          const lines = rawLines.length ? rawLines.slice(0, 3) : ['HOW TO SEAR', 'RIBEYE STEAK'];
-
           const cleanHandle = (cfg.creator || '').trim().replace(/^@+/, '');
           const creditText = cleanHandle ? `with @${cleanHandle}` : '';
 
           const ebSize = 44;
-          const startTitleSize = lines.length === 1 ? 116 : (lines.length === 2 ? 104 : 88);
-          const titleSize = fitFontSize(lines, '"Merriweather", Georgia, serif', '700', startTitleSize, 60, 950, 2);
-          const lineGap = Math.round(titleSize * 0.27);
-          const creditSize = 36;
+          const titleLayout = wrapTextToBox((cfg.title || '').toUpperCase(), '"Merriweather", Georgia, serif', '700', 2, {
+            maxSize: 116,
+            twoLineMaxSize: 104,
+            minTwoLineSize: 52,
+            hardFloorSize: 32,
+            maxWidth: MAX_TEXT_W,
+            maxHeight: 280,
+            fallbackMaxHeight: 340,
+            maxLines: 2,
+            fallbackMaxLines: 3,
+            lineGapRatio: 0.27,
+            fallback: 'HOW TO SEAR\nRIBEYE STEAK'
+          });
+          const creditSize = creditText ? fitFontSize([creditText], '"Montserrat", Arial, sans-serif', '400', 36, 22, MAX_TEXT_W, 1) : 36;
 
           const logoW = 320;
           const logoH = logoImg ? Math.round(logoImg.naturalHeight * (logoW / logoImg.naturalWidth)) : 117;
@@ -1001,16 +1154,15 @@ RIBEYE STEAK</textarea>
           const gapTitleCredit = 50;
           const gapCreditLogo = 132;
 
-          const titleBlockH = titleSize * lines.length + lineGap * Math.max(0, lines.length - 1);
-          const totalH = ebSize + gapEbTitle + titleBlockH + (creditText ? gapTitleCredit + creditSize : 0) + gapCreditLogo + logoH;
+          const totalH = ebSize + gapEbTitle + titleLayout.blockH + (creditText ? gapTitleCredit + creditSize : 0) + gapCreditLogo + logoH;
           let y = Math.round((H - totalH) * 0.50);
 
           drawTrackedCenteredText('GRILL GUIDES', `700 ${ebSize}px "Montserrat", Arial, sans-serif`, y, '#E5381E', 6, 0.68);
           y += ebSize + gapEbTitle;
 
-          for (let i = 0; i < lines.length; i++) {
-            drawTrackedCenteredText(lines[i], `700 ${titleSize}px "Merriweather", Georgia, serif`, y, '#FFFFFF', 2, 0.56);
-            y += titleSize + (i < lines.length - 1 ? lineGap : 0);
+          for (let i = 0; i < titleLayout.lines.length; i++) {
+            drawTrackedCenteredText(titleLayout.lines[i], titleLayout.fontStr, y, '#FFFFFF', 2, 0.56);
+            y += titleLayout.size + (i < titleLayout.lines.length - 1 ? titleLayout.lineGap : 0);
           }
 
           if (creditText) {
